@@ -1,0 +1,7 @@
+requests
+pyspark
+delta-spark
+great_expectations
+pandas
+flake8
+pytest

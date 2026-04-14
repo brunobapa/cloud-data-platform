@@ -1,0 +1,42 @@
+name: CI/CD Data Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 pytest requests pyspark delta-spark great_expectations pandas
+
+    - name: Lint with flake8
+      run: |
+        # Parar o build se houver erros de sintaxe Python ou símbolos indefinidos
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Avisos de estilo (opcional para demonstração)
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+    - name: Run Unit Tests
+      run: |
+        # Executar testes unitários (exemplo de comando)
+        # pytest tests/
+
+    - name: Terraform Init & Validate
+      run: |
+        cd terraform
+        terraform init -backend=false
+        terraform validate

@@ -1,0 +1,74 @@
+direction: right
+
+Cloud: AWS {
+  S3: "Landing Zone (Bronze)" {
+    shape: cylinder
+  }
+  S3_Silver: "Processed Zone (Silver)" {
+    shape: cylinder
+  }
+  S3_Gold: "Curated Zone (Gold)" {
+    shape: cylinder
+  }
+
+  GlueCatalog: "AWS Glue Data Catalog" {
+    shape: hexagon
+  }
+
+  IAM: "IAM Roles" {
+    shape: person
+  }
+}
+
+Source: "External API" {
+  shape: cloud
+}
+
+Ingestion: "Data Ingestion" {
+  shape: rectangle
+  Python: "api_ingestor.py"
+}
+
+Processing: "Data Processing" {
+  shape: rectangle
+  Spark: "spark_processor.py"
+}
+
+Quality: "Data Quality" {
+  shape: rectangle
+  GreatExpectations: "data_validator.py"
+}
+
+Orchestration: "Orchestration (Airflow)" {
+  shape: rectangle
+  label: "(Conceitual)"
+}
+
+CI_CD: "CI/CD (GitHub Actions)" {
+  shape: rectangle
+}
+
+IaC: "IaC (Terraform)" {
+  shape: rectangle
+}
+
+Source -> Ingestion
+Ingestion -> S3
+S3 -> Processing
+Processing -> S3_Silver: "Delta Lake"
+S3_Silver -> Quality
+Quality -> S3_Gold
+
+S3_Silver <-> GlueCatalog
+S3_Gold <-> GlueCatalog
+
+Orchestration -> Ingestion
+Orchestration -> Processing
+Orchestration -> Quality
+
+CI_CD -> IaC
+CI_CD -> Ingestion
+CI_CD -> Processing
+CI_CD -> Quality
+
+IaC -> Cloud
